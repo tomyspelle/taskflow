@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{% block title %}TaskFlow{% endblock %}
 
 {% block body %}
 <style>
@@ -9,7 +9,7 @@
 </style>
 
 <div class="example-wrapper">
-    <h1>Mes taches</h1>
+    <h1>Mes tâches 🧾</h1>
     <ul>
         {% for task in tasks %}
             <li>{{ task.title }} - {{ task.isDone ? 'Terminee' : 'A faire' }}</li>
