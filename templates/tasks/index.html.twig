@@ -20,6 +20,8 @@
 
             {{ form_start(form, { attr: { class: 'task-form' } }) }}
                 {{ form_row(form.title) }}
+                {{ form_row(form.priority) }}
+                {{ form_row(form.dueAt) }}
                 {{ form_row(form.save) }}
             {{ form_end(form) }}
         </section>
@@ -45,7 +47,15 @@
                             <span class="status-dot"></span>
                             <div>
                                 <p class="task-title">{{ task.title }}</p>
-                                <p class="task-status">{{ task.isDone ? 'Terminée' : 'A faire' }}</p>
+                                <p class="task-status">
+                                    {{ task.isDone ? 'Terminée' : 'A faire' }} · Priorité {{ task.priority == 'high' ? 'haute' : task.priority == 'low' ? 'basse' : 'moyenne' }}
+                                </p>
+                                <p class="task-date">
+                                    Créée le {{ task.createdAt|date('d/m/Y à H:i') }}
+                                    {% if task.dueAt %}
+                                        · Date limite : {{ task.dueAt|date('d/m/Y à H:i') }}
+                                    {% endif %}
+                                </p>
                             </div>
                         </div>
 
