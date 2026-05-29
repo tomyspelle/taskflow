@@ -3,21 +3,35 @@
 {% block title %}Connexion - TaskFlow{% endblock %}
 
 {% block body %}
-    <h1>Connexion</h1>
+<section class="auth-page">
+    <div class="auth-card">
+        <p class="eyebrow">Bienvenue</p>
+        <h1>Connexion</h1>
 
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+        {% if error %}
+            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
 
-    <form method="post" action="{{ path('app_login') }}">
-        <label for="email">Email</label>
-        <input type="email" value="{{ last_username }}" name="email" id="email" autocomplete="email" required autofocus>
+        <form class="auth-form" method="post" action="{{ path('app_login') }}">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" value="{{ last_username }}" name="email" id="email" autocomplete="email" required autofocus>
+            </div>
 
-        <label for="password">Mot de passe</label>
-        <input type="password" name="password" id="password" autocomplete="current-password" required>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" name="password" id="password" autocomplete="current-password" required>
+            </div>
 
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-        <button type="submit">Se connecter</button>
-    </form>
+            <button class="button button-primary button-full" type="submit">Se connecter</button>
+        </form>
+
+        <p class="auth-switch">
+            Pas encore de compte ?
+            <a href="{{ path('app_register') }}">Créer un compte</a>
+        </p>
+    </div>
+</section>
 {% endblock %}

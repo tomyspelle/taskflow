@@ -14,20 +14,30 @@ use App\Form\TaskType;
 
 final class TasksController extends AbstractController
 {
+    // READ + CREATE :
+    // Cette route affiche la liste des tâches de l'utilisateur connecté.
+    // Elle contient aussi le formulaire qui permet de créer une nouvelle tâche.
     #[Route('/tasks', name: 'app_task_index')]
     public function index(Request $request, TaskRepository $taskRepository, EntityManagerInterface $em): Response
     {
+        // On récupère l'utilisateur connecté pour lier les tâches à son compte.
         $user = $this->getAuthenticatedUser();
+
+        // On prépare une nouvelle tâche vide pour alimenter le formulaire.
         $task = new Task();
         $task->setIsDone(false);
         $task->setCreatedAt(new \DateTimeImmutable());
 
+        // Symfony crée le formulaire à partir de TaskType et le remplit si la requête est un POST.
         $form = $this->createForm(TaskType::class, $task);
         $form->handleRequest($request);
 
+        // Si le formulaire a été envoyé et que les validations sont OK, on enregistre la tâche.
         if ($form->isSubmitted() && $form->isValid()) {
+            // La tâche appartient à l'utilisateur connecté : elle ne sera visible que par lui.
             $task->setOwner($user);
 
+            // persist() prépare l'insertion SQL, flush() exécute vraiment la requête en base.
             $em->persist($task);
             $em->flush();
 
@@ -36,6 +46,7 @@ final class TasksController extends AbstractController
             return $this->redirectToRoute('app_task_index');
         }
 
+        // On récupère uniquement les tâches de l'utilisateur connecté, triées de la plus récente à la plus ancienne.
         $tasks = $taskRepository->findBy(
             ['owner' => $user],
             ['createdAt' => 'DESC']
@@ -47,6 +58,9 @@ final class TasksController extends AbstractController
         ]);
     }
 
+    // CREATE :
+    // Cette méthode crée aussi une tâche, mais elle n'a pas de route actuellement.
+    // Dans ton app, la création se fait surtout via index() sur /tasks.
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $user = $this->getAuthenticatedUser();
@@ -70,28 +84,39 @@ final class TasksController extends AbstractController
         ]);
     }
 
+    // UPDATE :
+    // Cette route marque une tâche comme terminée.
+    // Le paramètre Task est injecté automatiquement grâce à l'id dans l'URL.
     #[Route('/tasks/{id}/done', name: 'app_task_done', methods: ['POST'])]
     public function done(Task $task, EntityManagerInterface $em): Response
     {
+        // Sécurité : on vérifie que la tâche appartient bien à l'utilisateur connecté.
         $this->denyAccessUnlessTaskOwner($task);
 
+        // Modification de la tâche, puis flush() pour enregistrer le changement.
         $task->setIsDone(true);
         $em->flush();
         $this->addFlash('success', 'Tâche marquée comme terminée.');
         return $this->redirectToRoute('app_task_index');
     }
 
+    // DELETE :
+    // Cette route supprime une tâche.
+    // Elle accepte uniquement les requêtes POST pour éviter une suppression par simple visite d'URL.
     #[Route('/tasks/{id}/delete', name: 'app_task_delete', methods: ['POST'])]
     public function delete(Task $task, EntityManagerInterface $em): Response
     {
+        // Même protection que pour done() : seul le propriétaire peut supprimer sa tâche.
         $this->denyAccessUnlessTaskOwner($task);
 
+        // remove() prépare la suppression, flush() l'exécute en base.
         $em->remove($task);
         $em->flush();
         $this->addFlash('success', 'Tâche supprimée avec succès.');
         return $this->redirectToRoute('app_task_index');
     }
 
+    // Petit helper privé pour être sûr d'avoir un vrai objet User connecté.
     private function getAuthenticatedUser(): User
     {
         $user = $this->getUser();
@@ -103,6 +128,7 @@ final class TasksController extends AbstractController
         return $user;
     }
 
+    // Petit helper privé pour empêcher un utilisateur d'agir sur les tâches d'un autre.
     private function denyAccessUnlessTaskOwner(Task $task): void
     {
         if ($task->getOwner()?->getId() !== $this->getAuthenticatedUser()->getId()) {

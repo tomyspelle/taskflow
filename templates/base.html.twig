@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}TaskFlow{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <link rel="icon" href="{{ asset('img/taskflow.png') }}">
         {% block stylesheets %}
         {% endblock %}
 
@@ -19,27 +20,38 @@
         {% endif %}
     </head>
     <body>
-        <header>
-            <nav>
-                <a href="{{ path('app_home') }}"><img src="{{ asset('img/taskflow.png') }}" width="180" height="120" alt="TaskFlow"></a>
-                <a href="{{ path('app_home') }}">Accueil</a>
-                <a href="{{ path('app_task_index') }}">Tâches</a>
-                {% if app.user %}
-                    <span>{{ app.user.userIdentifier }}</span>
-                    <a href="{{ path('app_logout') }}">Déconnexion</a>
-                {% else %}
-                    <a href="{{ path('app_login') }}">Connexion</a>
-                    <a href="{{ path('app_register') }}">Inscription</a>
-                {% endif %}
+        <header class="site-header">
+            <nav class="site-nav">
+                <a class="brand" href="{{ path('app_home') }}">
+                    <img src="{{ asset('img/taskflow.png') }}" width="64" height="64" alt="TaskFlow">
+                    <span>TaskFlow</span>
+                </a>
+
+                <div class="nav-links">
+                    <a href="{{ path('app_home') }}">Accueil</a>
+                    <a href="{{ path('app_task_index') }}">Tâches</a>
+                </div>
+
+                <div class="nav-actions">
+                    {% if app.user %}
+                        <span class="user-pill">{{ app.user.userIdentifier }}</span>
+                        <a class="button button-secondary" href="{{ path('app_logout') }}">Déconnexion</a>
+                    {% else %}
+                        <a class="button button-secondary" href="{{ path('app_login') }}">Connexion</a>
+                        <a class="button button-primary" href="{{ path('app_register') }}">Inscription</a>
+                    {% endif %}
+                </div>
             </nav>
         </header>
 
-        {% for label, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="alert alert-{{ label }}">{{ message }}</div>
+        <main class="page-shell">
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label }}">{{ message }}</div>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
 
-        {% block body %}{% endblock %}
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>
