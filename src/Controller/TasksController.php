@@ -27,6 +27,8 @@ final class TasksController extends AbstractController
             $em->persist($task);
             $em->flush();
 
+            $this->addFlash('success', 'Tâche créée avec succès.');
+
             return $this->redirectToRoute('app_task_index');
         }
 
@@ -43,14 +45,13 @@ final class TasksController extends AbstractController
         $task = new Task();
         $task->setIsDone(false);
         $task->setCreatedAt(new \DateTimeImmutable());
-
         $form = $this->createForm(TaskType::class, $task);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($task);
             $em->flush();
-
+            $this->addFlash('success', 'Tâche créée avec succès.');
             return $this->redirectToRoute('app_task_index');
         }
 
@@ -64,6 +65,7 @@ final class TasksController extends AbstractController
     {
         $task->setIsDone(true);
         $em->flush();
+        $this->addFlash('success', 'Tâche marquée comme terminée.');
         return $this->redirectToRoute('app_task_index');
     }
 
@@ -72,6 +74,7 @@ final class TasksController extends AbstractController
     {
         $em->remove($task);
         $em->flush();
+        $this->addFlash('success', 'Tâche supprimée avec succès.');
         return $this->redirectToRoute('app_task_index');
     }
 }
