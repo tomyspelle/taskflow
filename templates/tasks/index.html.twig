@@ -42,13 +42,17 @@
 
             <ul class="task-list">
                 {% for task in pagination %}
-                    <li class="task-item {{ task.isDone ? 'is-done' : '' }}">
+                    {# La classe priority-low/medium/high permet au CSS de colorer la tâche selon sa priorité. #}
+                    <li class="task-item priority-{{ task.priority }} {{ task.isDone ? 'is-done' : '' }}">
                         <div class="task-content">
                             <span class="status-dot"></span>
                             <div>
                                 <p class="task-title">{{ task.title }}</p>
                                 <p class="task-status">
-                                    {{ task.isDone ? 'Terminée' : 'A faire' }} · Priorité {{ task.priority == 'high' ? 'haute' : task.priority == 'low' ? 'basse' : 'moyenne' }}
+                                    {{ task.isDone ? 'Terminée' : 'A faire' }}
+                                    <span class="priority-badge">
+                                        {{ task.priority == 'high' ? 'Priorité haute' : task.priority == 'low' ? 'Priorité basse' : 'Priorité moyenne' }}
+                                    </span>
                                 </p>
                                 <p class="task-date">
                                     Créée le {{ task.createdAt|date('d/m/Y à H:i') }}
