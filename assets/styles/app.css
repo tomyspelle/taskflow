@@ -466,6 +466,46 @@ input:focus {
     color: var(--muted);
 }
 
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: center;
+    margin: 0;
+}
+
+.pagination span,
+.pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--muted);
+    font-weight: 750;
+}
+
+.pagination .current {
+    color: #ffffff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.pagination a:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+}
+
 .auth-page {
     display: grid;
     place-items: center;

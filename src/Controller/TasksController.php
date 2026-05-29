@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Task;
 use App\Entity\User;
 use App\Form\TaskType;
+use Knp\Component\Pager\PaginatorInterface;
 
 final class TasksController extends AbstractController
 {
@@ -18,7 +19,7 @@ final class TasksController extends AbstractController
     // Cette route affiche la liste des tâches de l'utilisateur connecté.
     // Elle contient aussi le formulaire qui permet de créer une nouvelle tâche.
     #[Route('/tasks', name: 'app_task_index')]
-    public function index(Request $request, TaskRepository $taskRepository, EntityManagerInterface $em): Response
+    public function index(Request $request, TaskRepository $taskRepository, EntityManagerInterface $em, PaginatorInterface $paginator): Response
     {
         // On récupère l'utilisateur connecté pour lier les tâches à son compte.
         $user = $this->getAuthenticatedUser();
@@ -46,14 +47,22 @@ final class TasksController extends AbstractController
             return $this->redirectToRoute('app_task_index');
         }
 
-        // On récupère uniquement les tâches de l'utilisateur connecté, triées de la plus récente à la plus ancienne.
-        $tasks = $taskRepository->findBy(
-            ['owner' => $user],
-            ['createdAt' => 'DESC']
+        // On construit une requête Doctrine, sans l'exécuter tout de suite.
+        // KnpPaginator va s'en servir pour récupérer seulement la page demandée.
+        $qb = $taskRepository->createQueryBuilder('task')
+            ->andWhere('task.owner = :user')
+            ->setParameter('user', $user)
+            ->orderBy('task.createdAt', 'DESC')
+        ;
+
+        $pagination = $paginator->paginate(
+            $qb,
+            $request->query->getInt('page', 1),
+            5
         );
 
         return $this->render('tasks/index.html.twig', [
-            'tasks' => $tasks,
+            'pagination' => $pagination,
             'form' => $form,
         ]);
     }
