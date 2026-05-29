@@ -332,7 +332,8 @@ label {
 
 input[type="email"],
 input[type="password"],
-input[type="text"] {
+input[type="text"],
+select {
     width: 100%;
     min-height: 44px;
     color: var(--text);
@@ -348,18 +349,39 @@ input:focus {
     box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
+select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
 .task-form button {
     width: 100%;
 }
 
 .search-form {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: end;
     gap: 0.65rem;
     margin-bottom: 1rem;
 }
 
-.search-form input {
-    flex: 1;
+.search-form .filter-field-search {
+    min-width: min(100%, 220px);
+}
+
+.search-form .filter-field {
+    margin: 0;
+}
+
+.search-form label {
+    font-size: 0.8rem;
+}
+
+.search-form button,
+.search-form .button {
+    min-height: 44px;
+    width: 100%;
 }
 
 .section-title {
@@ -666,13 +688,12 @@ input:focus {
     .task-actions,
     .task-actions form,
     .task-actions button,
-    .search-form,
     .search-form button,
     .search-form .button {
         width: 100%;
     }
 
     .search-form {
-        flex-direction: column;
+        grid-template-columns: 1fr;
     }
 }

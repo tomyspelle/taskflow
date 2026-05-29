@@ -49,13 +49,20 @@ final class TasksController extends AbstractController
 
         // On récupère le texte tapé dans le formulaire de recherche.
         $q = trim((string) $request->query->get('q', ''));
+        $filter = (string) $request->query->get('filter', '');
+
+        // Whitelist de tri : seuls ces champs peuvent arriver dans le ORDER BY.
+        // Ça évite qu'un utilisateur mette n'importe quoi dans l'URL.
+        $allowedSorts = ['createdAt', 'dueAt', 'priority'];
+        $requestedSort = (string) $request->query->get('sort', 'createdAt');
+        $sort = in_array($requestedSort, $allowedSorts, true) ? $requestedSort : 'createdAt';
+        $direction = strtoupper((string) $request->query->get('direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
 
         // On construit une requête Doctrine, sans l'exécuter tout de suite.
         // KnpPaginator va s'en servir pour récupérer seulement la page demandée.
         $qb = $taskRepository->createQueryBuilder('task')
             ->andWhere('task.owner = :user')
             ->setParameter('user', $user)
-            ->orderBy('task.createdAt', 'DESC')
         ;
 
         // Si une recherche est saisie, on filtre les tâches dont le titre contient ce texte.
@@ -65,16 +72,48 @@ final class TasksController extends AbstractController
             ;
         }
 
+        // Filtre "en retard" : tâche non terminée, avec une date limite passée.
+        if ($filter === 'late') {
+            $qb->andWhere('task.isDone = false')
+                ->andWhere('task.dueAt IS NOT NULL')
+                ->andWhere('task.dueAt < :now')
+                ->setParameter('now', new \DateTimeImmutable())
+            ;
+        } else if ($filter === 'done') {
+            $qb->andWhere('task.isDone = true');
+        } else if ($filter === 'undone') {
+            $qb->andWhere('task.isDone = false');
+        }
+
+        if ($sort === 'priority') {
+            // Ordre métier des priorités : low < medium < high.
+            // En DESC, on obtient donc high, medium, low.
+            $qb->addSelect("CASE task.priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 0 END AS HIDDEN priority_order")
+                ->orderBy('priority_order', $direction)
+            ;
+        } else {
+            $qb->orderBy('task.'.$sort, $direction);
+        }
+
         $pagination = $paginator->paginate(
             $qb,
             $request->query->getInt('page', 1),
-            5
+            5,
+            [
+                // KnpPaginator utilise aussi "sort" et "direction" par défaut.
+                // On change ses noms internes pour qu'il ne rentre pas en conflit avec notre tri personnalisé.
+                'sortFieldParameterName' => '_knp_sort',
+                'sortDirectionParameterName' => '_knp_direction',
+            ]
         );
 
         return $this->render('tasks/index.html.twig', [
             'pagination' => $pagination,
             'form' => $form,
             'q' => $q,
+            'filter' => $filter,
+            'sort' => $sort,
+            'direction' => $direction,
         ]);
     }
 

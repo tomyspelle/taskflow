@@ -33,9 +33,40 @@
             </div>
 
             <form class="search-form" method="get" action="{{ path('app_task_index') }}">
-                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une tâche">
+                <div class="filter-field filter-field-search">
+                    <label for="q">Recherche</label>
+                    <input id="q" type="text" name="q" value="{{ q }}" placeholder="Rechercher une tâche">
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter">Filtre</label>
+                    <select id="filter" name="filter">
+                        <option value="" {{ filter == '' ? 'selected' : '' }}>Toutes</option>
+                        <option value="late" {{ filter == 'late' ? 'selected' : '' }}>En retard</option>
+                        <option value="done" {{ filter == 'done' ? 'selected' : '' }}>Terminée</option>
+                        <option value="undone" {{ filter == 'undone' ? 'selected' : '' }}>A faire</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="sort">Trier par</label>
+                    <select id="sort" name="sort">
+                        <option value="createdAt" {{ sort == 'createdAt' ? 'selected' : '' }}>Création</option>
+                        <option value="dueAt" {{ sort == 'dueAt' ? 'selected' : '' }}>Date limite</option>
+                        <option value="priority" {{ sort == 'priority' ? 'selected' : '' }}>Priorité</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="direction">Sens</label>
+                    <select id="direction" name="direction">
+                        <option value="DESC" {{ direction == 'DESC' ? 'selected' : '' }}>Décroissant</option>
+                        <option value="ASC" {{ direction == 'ASC' ? 'selected' : '' }}>Croissant</option>
+                    </select>
+                </div>
+
                 <button class="button button-secondary" type="submit">Rechercher</button>
-                {% if q %}
+                {% if q or filter or sort != 'createdAt' or direction != 'DESC' %}
                     <a class="button button-secondary" href="{{ path('app_task_index') }}">Effacer</a>
                 {% endif %}
             </form>
