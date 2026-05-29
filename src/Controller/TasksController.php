@@ -108,8 +108,13 @@ final class TasksController extends AbstractController
     // Cette route marque une tâche comme terminée.
     // Le paramètre Task est injecté automatiquement grâce à l'id dans l'URL.
     #[Route('/tasks/{id}/done', name: 'app_task_done', methods: ['POST'])]
-    public function done(Task $task, EntityManagerInterface $em): Response
+    public function done(Task $task, Request $request, EntityManagerInterface $em): Response
     {
+        // On vérifie le token CSRF envoyé par le formulaire avant toute modification.
+        if (!$this->isCsrfTokenValid('done'.$task->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide');
+        }
+
         // Sécurité : on vérifie que la tâche appartient bien à l'utilisateur connecté.
         $this->denyAccessUnlessTaskOwner($task);
 
@@ -124,8 +129,13 @@ final class TasksController extends AbstractController
     // Cette route supprime une tâche.
     // Elle accepte uniquement les requêtes POST pour éviter une suppression par simple visite d'URL.
     #[Route('/tasks/{id}/delete', name: 'app_task_delete', methods: ['POST'])]
-    public function delete(Task $task, EntityManagerInterface $em): Response
+    public function delete(Task $task, Request $request, EntityManagerInterface $em): Response
     {
+        // On vérifie le token CSRF envoyé par le formulaire avant toute suppression.
+        if (!$this->isCsrfTokenValid('delete'.$task->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide');
+        }
+
         // Même protection que pour done() : seul le propriétaire peut supprimer sa tâche.
         $this->denyAccessUnlessTaskOwner($task);
 

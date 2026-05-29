@@ -52,11 +52,13 @@
                         <div class="task-actions">
                             {% if not task.isDone %}
                                 <form method="post" action="{{ path('app_task_done', { id: task.id }) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('done' ~ task.id) }}">
                                     <button class="button button-success" type="submit">Terminer</button>
                                 </form>
                             {% endif %}
 
                             <form method="post" action="{{ path('app_task_delete', { id: task.id }) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
                                 <button class="button button-danger" type="submit">Supprimer</button>
                             </form>
                         </div>
