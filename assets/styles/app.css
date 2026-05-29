@@ -352,6 +352,16 @@ input:focus {
     width: 100%;
 }
 
+.search-form {
+    display: flex;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+}
+
+.search-form input {
+    flex: 1;
+}
+
 .section-title {
     display: flex;
     align-items: center;
@@ -609,7 +619,14 @@ input:focus {
 
     .task-actions,
     .task-actions form,
-    .task-actions button {
+    .task-actions button,
+    .search-form,
+    .search-form button,
+    .search-form .button {
         width: 100%;
+    }
+
+    .search-form {
+        flex-direction: column;
     }
 }

@@ -30,6 +30,14 @@
                 <span>{{ pagination.getTotalItemCount }} tâche{{ pagination.getTotalItemCount > 1 ? 's' : '' }}</span>
             </div>
 
+            <form class="search-form" method="get" action="{{ path('app_task_index') }}">
+                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher une tâche">
+                <button class="button button-secondary" type="submit">Rechercher</button>
+                {% if q %}
+                    <a class="button button-secondary" href="{{ path('app_task_index') }}">Effacer</a>
+                {% endif %}
+            </form>
+
             <ul class="task-list">
                 {% for task in pagination %}
                     <li class="task-item {{ task.isDone ? 'is-done' : '' }}">

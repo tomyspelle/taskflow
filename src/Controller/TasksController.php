@@ -47,6 +47,9 @@ final class TasksController extends AbstractController
             return $this->redirectToRoute('app_task_index');
         }
 
+        // On récupère le texte tapé dans le formulaire de recherche.
+        $q = trim((string) $request->query->get('q', ''));
+
         // On construit une requête Doctrine, sans l'exécuter tout de suite.
         // KnpPaginator va s'en servir pour récupérer seulement la page demandée.
         $qb = $taskRepository->createQueryBuilder('task')
@@ -54,6 +57,13 @@ final class TasksController extends AbstractController
             ->setParameter('user', $user)
             ->orderBy('task.createdAt', 'DESC')
         ;
+
+        // Si une recherche est saisie, on filtre les tâches dont le titre contient ce texte.
+        if ($q !== '') {
+            $qb->andWhere('LOWER(task.title) LIKE :q')
+                ->setParameter('q', '%'.mb_strtolower($q).'%')
+            ;
+        }
 
         $pagination = $paginator->paginate(
             $qb,
@@ -64,6 +74,7 @@ final class TasksController extends AbstractController
         return $this->render('tasks/index.html.twig', [
             'pagination' => $pagination,
             'form' => $form,
+            'q' => $q,
         ]);
     }
 
