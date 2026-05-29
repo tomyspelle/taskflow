@@ -13,7 +13,10 @@
 
     <h2>Ajouter une tâche ➕</h2>
 
-    {{ form(form) }}
+    {{ form_start(form) }}
+        {{ form_row(form.title) }}
+        {{ form_row(form.save) }}
+    {{ form_end(form) }}
 
     <h2>Liste des tâches 🧾</h2>
 
