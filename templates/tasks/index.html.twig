@@ -9,12 +9,31 @@
 </style>
 
 <div class="example-wrapper">
-    <h1>Mes tâches 🧾</h1>
+    <h1>Mes tâches</h1>
+
+    <h2>Ajouter une tâche ➕</h2>
+
+    {{ form(form) }}
+
+    <h2>Liste des tâches 🧾</h2>
+
     <ul>
         {% for task in tasks %}
-            <li>{{ task.title }} - {{ task.isDone ? 'Terminee' : 'A faire' }}</li>
+            <li>
+                {{ task.title }} - {{ task.isDone ? '✅ Terminée' : '⏳ A faire' }}
+
+                {% if not task.isDone %}
+                    <form method="post" action="{{ path('app_task_done', { id: task.id }) }}">
+                        <button type="submit">✅ Marquer comme terminée</button>
+                    </form>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_task_delete', { id: task.id }) }}">
+                    <button type="submit">🗑️ Supprimer la tâche</button>
+                </form>
+            </li>
         {% else %}
-            <li>Aucune tache.</li>
+            <li>Aucune tâche.</li>
         {% endfor %}
     </ul>
 </div>
