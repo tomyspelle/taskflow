@@ -24,6 +24,13 @@
                 <a href="{{ path('app_home') }}"><img src="{{ asset('img/taskflow.png') }}" width="180" height="120" alt="TaskFlow"></a>
                 <a href="{{ path('app_home') }}">Accueil</a>
                 <a href="{{ path('app_task_index') }}">Tâches</a>
+                {% if app.user %}
+                    <span>{{ app.user.userIdentifier }}</span>
+                    <a href="{{ path('app_logout') }}">Déconnexion</a>
+                {% else %}
+                    <a href="{{ path('app_login') }}">Connexion</a>
+                    <a href="{{ path('app_register') }}">Inscription</a>
+                {% endif %}
             </nav>
         </header>
 
