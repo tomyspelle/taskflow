@@ -107,6 +107,12 @@ final class TasksController extends AbstractController
             ]
         );
 
+        $ownerId = $user->getId();
+
+        $totalTasks = $taskRepository->countAllByOwner($ownerId);
+        $doneTasks = $taskRepository->countDoneByOwner($ownerId);
+        $lateTasks = $taskRepository->countLateByOwner($ownerId);
+
         return $this->render('tasks/index.html.twig', [
             'pagination' => $pagination,
             'form' => $form,
@@ -114,6 +120,9 @@ final class TasksController extends AbstractController
             'filter' => $filter,
             'sort' => $sort,
             'direction' => $direction,
+            'totalTasks' => $totalTasks,
+            'doneTasks' => $doneTasks,
+            'lateTasks' => $lateTasks,
         ]);
     }
 
